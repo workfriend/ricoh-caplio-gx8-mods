@@ -1,7 +1,6 @@
 # Ricoh's updater and anything extracted or built from it
 firmware/*
 !firmware/README.md
-!firmware/gx8-112.exe
 dist/
 snapmenu/out/
 card/out/

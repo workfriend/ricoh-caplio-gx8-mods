@@ -4,12 +4,15 @@
   Part 1  Sea&Sea -> Ricoh swap     (DX-8000G: EXIF DSC_Maker/DSC -> RICOH/Caplio GX8; settings flag, no firmware change)
   Part 2  GX8 snap-distance mod     (FOCUS menu gets 1M 1.5M 2M 2.5M 5M; patched Ricoh GX8 1.12 firmware)
 
-Needs only Python 3 (no other installs) and Ricoh's GX8 1.12 updater gx8-112.exe, which ships next to this script.
+Needs only Python 3 (no other installs) and Ricoh's Caplio GX8 firmware updater 1.12, gx8-112.exe, which you
+supply (not included). Put it next to this script, or the tool asks for its location. It is checked by sha256:
+  d53ed193ddde9213a6a477bd5b821a175620aee79f101a667075d28c2b0c9bd2  gx8-112.exe
 
   python3 gx8tool.py                       interactive: pick a step, it writes the file to your SD card
   python3 gx8tool.py --list                list the steps
   python3 gx8tool.py STEP --card PATH      write one step's file to the SD card mounted at PATH
   python3 gx8tool.py --all DIR             write every step into DIR/<step>/
+  python3 gx8tool.py ... --exe PATH        use the updater at PATH
   python3 gx8tool.py --check ADJROM.DAT    check a settings backup made by part1-1-backup
 """
 import base64, glob, hashlib, os, string, struct, sys, zlib
@@ -174,16 +177,24 @@ def modded(l3):
     return bytes(fw)
 
 
-def load_ricoh(exe=None):
-    cands = [exe] if exe else [os.path.join(HERE, 'gx8-112.exe'), os.path.join(HERE, '..', 'firmware', 'gx8-112.exe')]
-    for c in cands:
-        if c and os.path.exists(c):
-            blob = open(c, 'rb').read()
-            if sha(blob) != EXE_SHA: raise SystemExit(f'{c} is not Ricoh\'s GX8 1.12 updater (sha256 mismatch)')
-            l3, l7 = lha_extract(blob, 'lrflect3'), lha_extract(blob, 'lrflect7')
-            if sha(l3) != L3_SHA or sha(l7) != L7_SHA: raise SystemExit('unexpected files inside the updater')
-            return l3, l7
-    raise SystemExit('gx8-112.exe (Ricoh GX8 1.12 updater) not found next to this script; pass --exe PATH')
+def load_ricoh(exe=None, ask=False):
+    cands = [exe] if exe else [os.path.join(HERE, 'gx8-112.exe'), os.path.join(HERE, '..', 'firmware', 'gx8-112.exe'),
+                               os.path.join(os.getcwd(), 'gx8-112.exe')]
+    path = next((c for c in cands if c and os.path.exists(c)), None)
+    if path is None and ask:
+        print('Ricoh\'s GX8 1.12 updater (gx8-112.exe) is needed and is not included with this tool.')
+        path = input('Path to gx8-112.exe (you can drag the file into this window): ').strip().strip('"\'')
+        path = os.path.expanduser(path.replace('\\ ', ' '))
+    if not path or not os.path.exists(path):
+        raise SystemExit('Ricoh\'s GX8 1.12 updater gx8-112.exe is required (not included).\n'
+                         'Put it next to gx8tool.py or pass --exe PATH. Expected sha256:\n  ' + EXE_SHA)
+    blob = open(path, 'rb').read()
+    if sha(blob) != EXE_SHA:
+        raise SystemExit(f'{path} is not Ricoh\'s GX8 1.12 updater (sha256 {sha(blob)[:16]}..., expected {EXE_SHA[:16]}...)')
+    l3, l7 = lha_extract(blob, 'lrflect3'), lha_extract(blob, 'lrflect7')
+    if sha(l3) != L3_SHA or sha(l7) != L7_SHA: raise SystemExit('unexpected files inside the updater')
+    print(f'Using {path} (sha256 verified)')
+    return l3, l7
 
 
 def build(step, l3, l7):
@@ -257,7 +268,7 @@ def main(a):
     if '--list' in a:
         for s in STEPS: print(f'{s[0]:28s} {s[3]}')
         return
-    l3, l7 = load_ricoh(exe)
+    l3, l7 = load_ricoh(exe, ask=not any(x in a for x in ('--all', '--card')))
     if '--all' in a:
         out = a[a.index('--all') + 1]
         for s in STEPS:

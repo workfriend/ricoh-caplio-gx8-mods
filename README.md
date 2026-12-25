@@ -14,15 +14,16 @@ This repo holds **two separate, independent fixes** for the same camera family:
 
 ## Just want to use it?
 
-Download **`dx8000g-gx8-v1.0.zip`** from [Releases](../../releases). It contains:
+Download **`dx8000g-gx8-v1.1.zip`** from [Releases](../../releases). It contains `gx8tool.py` (Python 3 only,
+nothing to install) and `QUICKSTART.txt`.
 
-- `SD-CARD-FILES/`: ready-made card files, one per step (`part1-…`, `part2-…`). No software needed: copy one file
-  to the card, start the camera in update mode, done. `QUICKSTART.txt` walks through it.
-- `gx8tool.py`: optional helper (Python 3, nothing to install). It shows a menu, writes the chosen file to your SD
-  card, removes old update files and checks the copy. It builds everything from Ricoh's own updater and refuses if
-  anything doesn't match the tested files.
-- `gx8-112.exe`: Ricoh's official GX8 1.12 updater, included because Ricoh's download pages for these old cameras
-  come and go.
+**Dependency (not included):** Ricoh's Caplio GX8 firmware updater 1.12, `gx8-112.exe`. It is Ricoh's software, so
+you supply your own copy; the tool only points to it and checks it
+(sha256 `d53ed193ddde9213a6a477bd5b821a175620aee79f101a667075d28c2b0c9bd2`, 1,247,504 bytes) and refuses
+anything else. Every card file is built from it on your machine.
+
+`python3 gx8tool.py` shows a menu, writes the chosen step's file to your SD card, removes old update files and
+checks the copy. `python3 gx8tool.py --all SD-CARD-FILES` makes all the files to copy yourself.
 
 > **Use at your own risk.** Both parts write to the camera's flash. Use a full battery, and never power off or open
 > the battery door while the camera says REWRITING PROGRAM. Only use these files on a DX-8000G or Caplio GX8
@@ -142,8 +143,8 @@ and cursor combination now stays on screen.
 
 ## Build (both parts)
 
-Everything is generated from Ricoh's GX8 1.12 updater, kept in `firmware/` (see [`firmware/README.md`](firmware/README.md)).
-No camera dumps or built firmware are committed.
+No Ricoh files, camera dumps or built firmware are committed. Everything is generated from Ricoh's GX8 1.12 updater,
+a dependency you supply in `firmware/` (see [`firmware/README.md`](firmware/README.md) for the hashes).
 
 Needs Python 3, `lha` (to unpack Ricoh's updater) and the GNU ARM toolchain (`arm-none-eabi-as/ld/objcopy/objdump`).
 The tests need `unicorn`, the mockups need Pillow.
@@ -156,7 +157,7 @@ python3 snapmenu/build.py A               # Part 2 firmware, variant A
 python3 snapmenu/emu_test.py A            # Part 2: every menu, every entry: saved mode/distance + reopen
 python3 snapmenu/emu_dropdown.py          # Part 2: drop-down drawing scrolls and stays on screen
 python3 card/make_card.py                 # -> card/out/part1-* and part2-*
-python3 release/make_release.py v1.0      # -> dist/dx8000g-gx8-v1.0.zip (end-user release)
+python3 release/make_release.py v1.1      # -> dist/dx8000g-gx8-v1.1.zip (tool + quick start)
 ```
 
 Then follow [`card/README.md`](card/README.md).
@@ -172,6 +173,6 @@ Then follow [`card/README.md`](card/README.md).
 | `docs/mockup/` | 2 | Menu mockup GIFs and their renderer |
 | `card/make_card.py`, `card/README.md` | both | Builds every card file; camera procedure |
 | `release/` | both | End-user tool `gx8tool.py`, quick start, release builder |
-| `firmware/` | both | Ricoh's GX8 1.12 updater (unmodified) |
+| `firmware/` | both | Where you put Ricoh's GX8 1.12 updater (dependency, not included; hashes listed) |
 | `tools/re/` | both | Small reverse-engineering helpers |
 | `docs/RESEARCH.md` | both | The full reverse-engineering notebook, including dead ends |

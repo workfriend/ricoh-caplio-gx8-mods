@@ -5,7 +5,8 @@ usage: python3 release/make_release.py VERSION     (after snapmenu/build.py A)
 1. Embeds the snap-mod patch (this project's bytes only: diff of snapmenu/out/LRFLECT3_A against Ricoh's lrflect3)
    and its expected sha256 into release/gx8tool.py.
 2. Runs gx8tool.py --all to make the SD-card files, and checks them against card/make_card.py's output.
-3. Writes dist/dx8000g-gx8-VERSION.zip: QUICKSTART.txt, SD-CARD-FILES/, gx8tool.py, gx8-112.exe.
+3. Writes dist/dx8000g-gx8-VERSION.zip: QUICKSTART.txt and gx8tool.py only. Ricoh's updater and anything built from
+   it (the card files) are NOT included: users supply gx8-112.exe and gx8tool.py builds the files from it.
 """
 import base64, hashlib, os, re, shutil, struct, subprocess, sys, zipfile, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,14 +40,17 @@ def main(version):
     dist = os.path.join(ROOT, 'dist', name)
     if os.path.isdir(dist): shutil.rmtree(dist)
     os.makedirs(dist)
-    shutil.copy(TOOL, dist); shutil.copy(os.path.join(FW, 'gx8-112.exe'), dist)
-    shutil.copy(os.path.join(HERE, 'QUICKSTART.txt'), dist)
-    subprocess.run([sys.executable, '-I', os.path.join(dist, 'gx8tool.py'), '--all', os.path.join(dist, 'SD-CARD-FILES')], check=True)
+    shutil.copy(TOOL, dist); shutil.copy(os.path.join(HERE, 'QUICKSTART.txt'), dist)
+    # test run: build the card files from the local updater, compare, then leave them out of the zip
+    test = os.path.join(ROOT, 'dist', 'selftest-card-files')
+    if os.path.isdir(test): shutil.rmtree(test)
+    subprocess.run([sys.executable, '-I', os.path.join(dist, 'gx8tool.py'), '--exe', os.path.join(FW, 'gx8-112.exe'),
+                    '--all', test], check=True)
     # cross-check against the developer build (card/make_card.py)
     ref = {'part2-fw-snapmenu': 'part2-fw-snapmenu-A'}
-    for step in os.listdir(os.path.join(dist, 'SD-CARD-FILES')):
-        for f in os.listdir(os.path.join(dist, 'SD-CARD-FILES', step)):
-            a = open(os.path.join(dist, 'SD-CARD-FILES', step, f), 'rb').read()
+    for step in os.listdir(test):
+        for f in os.listdir(os.path.join(test, step)):
+            a = open(os.path.join(test, step, f), 'rb').read()
             b = open(os.path.join(ROOT, 'card', 'out', ref.get(step, step), f), 'rb').read()
             assert a == b, f'{step}/{f} differs from card/make_card.py output'
     zp = os.path.join(ROOT, 'dist', name + '.zip')
@@ -54,7 +58,8 @@ def main(version):
         for d, _, fs in os.walk(dist):
             for f in sorted(fs):
                 p = os.path.join(d, f); z.write(p, os.path.join(name, os.path.relpath(p, dist)))
-    print(zp, os.path.getsize(zp), 'bytes; all card files identical to card/make_card.py')
+    shutil.rmtree(test)
+    print(zp, os.path.getsize(zp), 'bytes (tool + quick start only); test build identical to card/make_card.py')
 
 
 if __name__ == '__main__':
