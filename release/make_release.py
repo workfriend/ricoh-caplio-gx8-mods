@@ -5,7 +5,7 @@ usage: python3 release/make_release.py VERSION     (after snapmenu/build.py A)
 1. Embeds the snap-mod patch (this project's bytes only: diff of snapmenu/out/LRFLECT3_A against Ricoh's lrflect3)
    and its expected sha256 into release/gx8tool.py.
 2. Runs gx8tool.py --all to make the SD-card files, and checks them against card/make_card.py's output.
-3. Writes dist/dx8000g-gx8-VERSION.zip: QUICKSTART.txt and gx8tool.py only. Ricoh's updater and anything built from
+3. Writes dist/dx8000g-gx8-VERSION.zip: QUICKSTART.txt, gx8tool.py and LICENSE only. Ricoh's updater and anything built from
    it (the card files) are NOT included: users supply gx8-112.exe and gx8tool.py builds the files from it.
 """
 import base64, hashlib, os, re, shutil, struct, subprocess, sys, zipfile, zlib
@@ -41,6 +41,7 @@ def main(version):
     if os.path.isdir(dist): shutil.rmtree(dist)
     os.makedirs(dist)
     shutil.copy(TOOL, dist); shutil.copy(os.path.join(HERE, 'QUICKSTART.txt'), dist)
+    shutil.copy(os.path.join(ROOT, 'LICENSE'), dist)
     # test run: build the card files from the local updater, compare, then leave them out of the zip
     test = os.path.join(ROOT, 'dist', 'selftest-card-files')
     if os.path.isdir(test): shutil.rmtree(test)

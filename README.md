@@ -59,3 +59,8 @@ says REWRITING PROGRAM. Only use this on a Caplio GX8 or DX-8000G.
 - [`docs/DETAILS.md`](docs/DETAILS.md): EXIF before and after, how both fixes work, every file, building from source
 - [`card/README.md`](card/README.md): manual card procedure and extra files
 - [`docs/RESEARCH.md`](docs/RESEARCH.md): the full reverse-engineering notebook
+
+## License
+
+MIT for this project's code and docs (see [`LICENSE`](LICENSE)). Ricoh's firmware and updater are Ricoh's and are not
+covered by it or included here; the tools only verify and patch your own copy.
