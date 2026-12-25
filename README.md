@@ -1,15 +1,33 @@
 # Sea&Sea DX-8000G → Ricoh Caplio GX8
 
 The Sea&Sea DX-8000G is an underwater camera built by Ricoh: it is a Caplio GX8 inside, running Ricoh's GX8
-firmware 1.12 byte for byte. Sea&Sea's only change is one flag in the camera's settings memory that makes it
-report itself as a generic camera. Its photos say `DSC` instead of `RICOH Caplio GX8` in the EXIF, and files and
-folders get generic names. That was annoying, and it turned out to be fixable with Ricoh's own update tooling.
+firmware 1.12 byte for byte. Sea&Sea's only change is one flag in the camera's settings memory that switches on
+Ricoh's built-in generic OEM profile. Photos then carry placeholder EXIF (`DSC_Maker` / `DSC` /
+`(C) by DSC User`) that no photo software recognises as a GX8, and files are named `M0010436.JPG` in `DSC01` folders instead of Ricoh's `R…` in `RICOH` folders. That was
+annoying, and it turned out to be fixable with Ricoh's own update tooling.
 
 This repo has two parts:
 
-1. **Ricoh identity.** One small adjust file, in the same format as Ricoh's own GX8 updater, flips that flag. After
-   that the camera writes `Make: RICOH`, `Model: Caplio GX8`, saves into `DCIM/1xxRICOH` and uses `R` file names.
-   The firmware is not touched. Ricoh's own GX8 1.12 firmware update applies to it as normal.
+1. **Ricoh identity.** One small adjust file, in the same format as Ricoh's own GX8 updater, flips that flag. The
+   firmware is not touched, and Ricoh's GX8 1.12 firmware update applies to the camera as normal. EXIF before and
+   after, from real files off this camera (exiftool names):
+
+   | Field | Sea&Sea DX-8000G (stock) | After `2-to-ricoh` |
+   |---|---|---|
+   | Make | `DSC_Maker` | `RICOH` |
+   | Model | `DSC` | `Caplio GX8` |
+   | Copyright | `(C) by DSC User` | `(C) by Caplio GX8 User` |
+   | MakerNote | header `Dnote`, shown as `MakerNoteUnknown` | header `Ricoh`, parsed as Ricoh (`MakerNoteType: Rdc`) |
+   | MakerNote 0x0002 | `Rev0112` (unparsed) | `FirmwareVersion: 1.12` (`Rev0112`) |
+   | MakerNote 0x2001 | `[Maker Camera Info]` | `[Ricoh Camera Info]` |
+   | PrintIMVersion | `0250` | `0300` |
+   | Software tag | none | none |
+   | File name prefix | `M` (e.g. `M0010436.JPG`) | `R` (e.g. `R0010440.JPG`) |
+   | Folder | `DCIM/1xxDSC01` | `DCIM/1xxRICOH` |
+   | Card label after in-camera format | `DSCDRIVE` | `RICOHDCX` (from the firmware's profile strings) |
+
+   Lens, exposure, ISO and everything else in the EXIF are identical either way. Only the identity changes.
+
 2. **Snap distances (optional firmware patch).** The GX8's SNAP focus mode is fixed at 2.5 m. The patch adds
    1 m, 1.5 m, 2 m, 2.5 m and 5 m to the FOCUS menu, so you choose the snap distance in camera:
 
@@ -23,7 +41,7 @@ This repo has two parts:
    The list scrolls like the stock picture-quality list. The chosen distance resets to 2.5 m at power-on (it lives
    in RAM). The ADJ button's quick focus pop-up keeps its 4 stock entries; its SNAP uses the last distance you chose.
 
-Both have been run on a real DX-8000G. The identity switch was confirmed by the EXIF of new photos, and the snap
+Both have been run on a real DX-8000G. The identity switch was confirmed by the EXIF of new photos (table above), and the snap
 distances by comparing 1 m and 5 m shots (near detail sharper at 1 m, background sharper at 5 m).
 
 > **Use at your own risk.** This writes to the camera's settings flash and main firmware. Use a full battery, and
@@ -70,7 +88,10 @@ Then follow [`card/README.md`](card/README.md).
 ## How it works
 
 **Identity.** The camera keeps an 8 KB settings/calibration block in flash, copied to RAM at boot. Halfword `+0xAC`
-in it selects the branding: `1` = generic DSC (Sea&Sea), `0` = Ricoh. Ricoh's updater format has a "type-5" file that
+in it selects the branding profile, read at startup (identity setup at `0x89d6c`): `0` = Ricoh (`RICOH`,
+`Caplio GX8`, `RICOHDCX`, `[Ricoh Camera Info]`), `1` = Ricoh's hard-coded generic OEM profile (`DSC_Maker`, `DSC`,
+`DSCDRIVE`, `DSC01`, `[Maker Camera Info]`, MakerNote `Dnote`), anything else = custom OEM strings from the same
+block. The DX-8000G ships with `1`; these strings are in every GX8, 500G and GRD firmware, not Sea&Sea code. Ricoh's updater format has a "type-5" file that
 drives the camera's adjust engine with text commands. `2-to-ricoh` reads the block, sets `+0xAC` to 0 and commits it
 with Ricoh's own write-and-verify routine. Nothing else in the block changes (checked against a backup: only the
 selector and the block's checksum differ).
