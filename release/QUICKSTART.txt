@@ -1,15 +1,13 @@
-SEA&SEA DX-8000G / RICOH CAPLIO GX8  -  QUICK START
-====================================================
+RICOH CAPLIO GX8 MODS  -  QUICK START
+=====================================
 
-Two separate fixes. Do either one, or both.
+  SNAP MOD   For any Caplio GX8 on firmware 1.12, including the Sea&Sea DX-8000G.
+             FOCUS menu: AF MF 1M 1.5M 2M 2.5M 5M inf, instead of a single SNAP fixed at 2.5 m.
+             Installs a modified Ricoh 1.12 firmware.
 
-  PART 1  Sea&Sea -> Ricoh swap  (DX-8000G only)
-          Photos say RICOH / Caplio GX8 instead of DSC_Maker / DSC, files start with R instead of M.
-          Changes one setting. The firmware is not changed.
-
-  PART 2  Snap-distance mod  (any Caplio GX8 on firmware 1.12, including the DX-8000G)
-          FOCUS menu: AF MF 1M 1.5M 2M 2.5M 5M inf, instead of a single SNAP fixed at 2.5 m.
-          Installs a modified Ricoh 1.12 firmware.
+  RICOH ID   Sea&Sea DX-8000G only, optional, not needed for the snap mod.
+             Photos say RICOH / Caplio GX8 instead of DSC_Maker / DSC, files start with R instead of M.
+             Changes one setting. The firmware is not changed.
 
 Use at your own risk. Full battery every time. Never power off or open the battery
 door while the camera says REWRITING PROGRAM.
@@ -20,46 +18,46 @@ WHAT YOU NEED
   * Python 3 (macOS and Linux have it; Windows: python.org). Nothing else to install.
   * Ricoh's Caplio GX8 firmware updater version 1.12, file  gx8-112.exe.
     It is NOT included: it is Ricoh's software. Get your own copy and put it next to
-    gx8tool.py. The tool checks that it is exactly this file:
+    gx8tool.py. The tool checks that it is exactly this file and refuses anything else:
 
       sha256  d53ed193ddde9213a6a477bd5b821a175620aee79f101a667075d28c2b0c9bd2
       size    1,247,504 bytes
 
-    and refuses anything else. All card files are built from it.
+
+INSTALL THE SNAP MOD
+--------------------
+  1. python3 gx8tool.py
+     Choose  snapmod-install, then choose your SD card. The tool writes one file to the
+     card, removes old update files and checks the copy.
+  2. Camera: mode dial to SETUP, hold UP + T (zoom tele), power on, confirm.
+     It turns itself off when done.
+  3. Delete the file from the card. Open MENU -> FOCUS.
+
+  Uninstall: same steps with  snapmod-uninstall  (Ricoh's original 1.12 firmware).
 
 
-EASIEST: let the tool write the card
-------------------------------------
-    python3 gx8tool.py
-
-  Pick a step, pick your SD card. It writes the one file the camera needs, removes old
-  update files, checks the copy, and tells you what to do on the camera.
-
-  Order:
-    part1-1-backup          FIRST. Saves your settings to ADJROM.DAT on the card. Keep that file,
-                            and check it:  python3 gx8tool.py --check ADJROM.DAT
-    part1-2-to-ricoh        Part 1: the Ricoh swap
-    part2-fw-snapmenu       Part 2: the snap-distance mod
-
+RICOH ID (DX-8000G ONLY)
+------------------------
+  Same tool, same camera steps:
+    ricoh-id-1-backup         FIRST. Saves your settings to ADJROM.DAT on the card. Keep that file,
+                              and check it:  python3 gx8tool.py --check ADJROM.DAT
+    ricoh-id-2-swap           the swap
   Undo:
-    part1-undo-to-seasea         back to Sea&Sea identity
-    part1-restore-backup         put your ADJROM.DAT back (copy it to the card too)
-    part2-undo-stock-firmware    Ricoh's original 1.12 firmware
+    ricoh-id-undo             back to the Sea&Sea identity
+    ricoh-id-restore-backup   put your ADJROM.DAT back (copy it to the card too)
 
 
-OR: make all files, copy them yourself
---------------------------------------
+COPYING FILES YOURSELF
+----------------------
     python3 gx8tool.py --all SD-CARD-FILES
 
-  Each folder in SD-CARD-FILES then holds ONE file (LRFLECT7 or LRFLECT3).
+  Each folder then holds ONE file (LRFLECT7 or LRFLECT3).
     1. Format the SD card in the camera.
     2. Copy the one file from the folder you want to the top level of the card.
        Nothing else named LRFLECT... on the card. On a Mac use  cp -X  in Terminal
        (or run  dot_clean -m /Volumes/CARD  after), so no hidden "._" files end up there.
-    3. Camera: mode dial to SETUP, hold UP + T (zoom tele), power on, confirm.
-       It turns itself off when done.
-    4. Delete the file from the card.
+    3. Camera steps as above. Delete the file afterwards.
 
 
-After Part 2: MENU -> FOCUS scrolls. The chosen distance goes back to 2.5 m when you
-turn the camera off and on. Landscape scene stays at infinity, Text has no FOCUS.
+After the snap mod: MENU -> FOCUS scrolls. The chosen distance goes back to 2.5 m when
+you turn the camera off and on. Landscape scene stays at infinity, Text has no FOCUS.

@@ -47,7 +47,7 @@ def main(version):
     subprocess.run([sys.executable, '-I', os.path.join(dist, 'gx8tool.py'), '--exe', os.path.join(FW, 'gx8-112.exe'),
                     '--all', test], check=True)
     # cross-check against the developer build (card/make_card.py)
-    ref = {'part2-fw-snapmenu': 'part2-fw-snapmenu-A'}
+    ref = {}   # tool step names == card/make_card.py folder names
     for step in os.listdir(test):
         for f in os.listdir(os.path.join(test, step)):
             a = open(os.path.join(test, step, f), 'rb').read()

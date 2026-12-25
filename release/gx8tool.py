@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """gx8tool: make SD-card files for the Sea&Sea DX-8000G / Ricoh Caplio GX8.
 
-  Part 1  Sea&Sea -> Ricoh swap     (DX-8000G: EXIF DSC_Maker/DSC -> RICOH/Caplio GX8; settings flag, no firmware change)
-  Part 2  GX8 snap-distance mod     (FOCUS menu gets 1M 1.5M 2M 2.5M 5M; patched Ricoh GX8 1.12 firmware)
+  Snap mod   Caplio GX8 snap distances: FOCUS menu gets 1M 1.5M 2M 2.5M 5M (patched Ricoh GX8 1.12 firmware)
+  Ricoh ID   Sea&Sea DX-8000G only: EXIF DSC_Maker/DSC -> RICOH/Caplio GX8 (one setting, no firmware change)
 
 Needs only Python 3 (no other installs) and Ricoh's Caplio GX8 firmware updater 1.12, gx8-112.exe, which you
 supply (not included). Put it next to this script, or the tool asks for its location. It is checked by sha256:
@@ -13,7 +13,7 @@ supply (not included). Put it next to this script, or the tool asks for its loca
   python3 gx8tool.py STEP --card PATH      write one step's file to the SD card mounted at PATH
   python3 gx8tool.py --all DIR             write every step into DIR/<step>/
   python3 gx8tool.py ... --exe PATH        use the updater at PATH
-  python3 gx8tool.py --check ADJROM.DAT    check a settings backup made by part1-1-backup
+  python3 gx8tool.py --check ADJROM.DAT    check a settings backup made by ricoh-id-1-backup
 """
 import base64, glob, hashlib, os, string, struct, sys, zlib
 
@@ -28,12 +28,12 @@ PATCH = 'eNqNkD9oE1Ecx7/v3Z13yfPSSzwvZ6pwxQhRiiYadZFSktJYIypS0aJC2ik4BcQOASFI0SB
 HEAD = ['X12C0', 'X12C0']
 SET = lambda off, val: HEAD + ['UEEF1', f'V{off:04X}', f'W{val:04X}', 'UEE00']
 STEPS = [  # name, kind, payload, description
-    ('part1-1-backup',          '7', HEAD + ['UEE52'], 'Part 1  Back up the settings block to ADJROM.DAT (read only, do this first)'),
-    ('part1-2-to-ricoh',        '7', SET(0xAC, 0),     'Part 1  Swap Sea&Sea -> Ricoh (EXIF RICOH / Caplio GX8, R files)'),
-    ('part1-undo-to-seasea',    '7', SET(0xAC, 1),     'Part 1  Undo: back to Sea&Sea (DSC_Maker / DSC)'),
-    ('part1-restore-backup',    '7', HEAD + ['UEE53'], 'Part 1  Restore ADJROM.DAT (must also be on the card)'),
-    ('part2-fw-snapmenu',       '3', 'mod',            'Part 2  Install the snap-distance mod (firmware)'),
-    ('part2-undo-stock-firmware', '3', 'stock',        'Part 2  Undo: Ricoh stock firmware 1.12'),
+    ('snapmod-install',         '3', 'mod',            'Snap mod  Install: FOCUS menu gets 1M 1.5M 2M 2.5M 5M (firmware)'),
+    ('snapmod-uninstall',       '3', 'stock',          'Snap mod  Uninstall: back to Ricoh stock firmware 1.12'),
+    ('ricoh-id-1-backup',       '7', HEAD + ['UEE52'], 'Ricoh ID  DX-8000G: back up settings to ADJROM.DAT (read only, do first)'),
+    ('ricoh-id-2-swap',         '7', SET(0xAC, 0),     'Ricoh ID  DX-8000G: swap Sea&Sea -> Ricoh (EXIF RICOH / Caplio GX8)'),
+    ('ricoh-id-undo',           '7', SET(0xAC, 1),     'Ricoh ID  DX-8000G: undo, back to Sea&Sea (DSC_Maker / DSC)'),
+    ('ricoh-id-restore-backup', '7', HEAD + ['UEE53'], 'Ricoh ID  DX-8000G: restore ADJROM.DAT (must also be on the card)'),
 ]
 
 # ---------------------------------------------------------------- LHA (-lh5-) reader for Ricoh's updater
@@ -227,10 +227,10 @@ On the camera:
   2. Mode dial to SETUP, hold UP + T (zoom tele), power on.
   3. Confirm the prompt. Do NOT power off or open the battery door while it says REWRITING PROGRAM.
      The camera turns itself off when done.
-  4. Afterwards delete {'LRFLECT7' if step.startswith('part1') else 'LRFLECT3'} from the card.""")
-    if step == 'part1-1-backup':
+  4. Afterwards delete {'LRFLECT3' if step.startswith('snapmod') else 'LRFLECT7'} from the card.""")
+    if step == 'ricoh-id-1-backup':
         print('  5. Copy ADJROM.DAT from the card somewhere safe and run:  python3 gx8tool.py --check ADJROM.DAT')
-    if step == 'part2-fw-snapmenu':
+    if step == 'snapmod-install':
         print('  Test: MENU -> FOCUS scrolls; pick 5M, reopen FOCUS, shoot; power off, the lens retracts.')
 
 
@@ -266,7 +266,7 @@ def main(a):
     exe = a[a.index('--exe') + 1] if '--exe' in a else None
     if '--check' in a: return check_adjrom(a[a.index('--check') + 1])
     if '--list' in a:
-        for s in STEPS: print(f'{s[0]:28s} {s[3]}')
+        for s in STEPS: print(f'{s[0]:26s} {s[3]}')
         return
     l3, l7 = load_ricoh(exe, ask=not any(x in a for x in ('--all', '--card')))
     if '--all' in a:

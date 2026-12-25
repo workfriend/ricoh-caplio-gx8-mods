@@ -28,13 +28,13 @@ For any Caplio GX8 on firmware 1.12, including the Sea&Sea DX-8000G (a rebadged 
   sha256 `d53ed193ddde9213a6a477bd5b821a175620aee79f101a667075d28c2b0c9bd2`.
 
 **Then:**
-1. Run `python3 gx8tool.py`, choose **part2-fw-snapmenu**, and choose your SD card. The tool writes one file to the
+1. Run `python3 gx8tool.py`, choose **snapmod-install**, and choose your SD card. The tool writes one file to the
    card.
 2. On the camera, with a full battery: turn the dial to **SETUP**, hold **UP + T**, power on, and confirm. Don't touch
    it while it says REWRITING PROGRAM. It turns itself off when done.
 3. Delete the file from the card. Done: open MENU → FOCUS.
 
-**Undo:** do the same with **part2-undo-stock-firmware** to go back to Ricoh's original 1.12.
+**Undo:** do the same with **snapmod-uninstall** to go back to Ricoh's original 1.12.
 
 ## Also: make a Sea&Sea DX-8000G say "Ricoh"
 
@@ -44,10 +44,10 @@ files. It changes one setting and doesn't touch the firmware. You don't need it 
 Ricoh-branded GX8s.
 
 Same tool, same camera steps:
-1. Run **part1-1-backup** first. It saves your settings to `ADJROM.DAT` on the card; keep that file.
-2. Run **part1-2-to-ricoh**.
+1. Run **ricoh-id-1-backup** first. It saves your settings to `ADJROM.DAT` on the card; keep that file.
+2. Run **ricoh-id-2-swap**.
 
-Undo with **part1-undo-to-seasea**.
+Undo with **ricoh-id-undo**.
 
 ## Safety
 

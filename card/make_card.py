@@ -1,5 +1,5 @@
 """Generate every SD-card file into card/out/<folder>/ (one LRFLECT7 or LRFLECT3 per folder).
-part1-* = Sea&Sea -> Ricoh swap (settings flag only), part2-* = GX8 snap-distance mod (firmware).
+snapmod-* = GX8 snap-distance mod (firmware), ricoh-id-* = Sea&Sea DX-8000G -> Ricoh identity (settings flag only).
 
 usage: python3 card/make_card.py        (after firmware/ is extracted and snapmenu/build.py A [B] has run)
 
@@ -18,22 +18,22 @@ HEAD = ['X12C0', 'X12C0']
 SET = lambda off, val: HEAD + ['UEEF1', f'V{off:04X}', f'W{val:04X}', 'UEE00']   # read-modify-write one word, commit
 
 TYPE5 = {
-    'part1-1-backup':        HEAD + ['UEE52'],        # settings/calibration block -> ADJROM.DAT (read only)
-    'part1-2-to-ricoh':      SET(0xAC, 0),            # branding selector 1 (generic DSC / Sea&Sea) -> 0 (RICOH Caplio GX8)
-    'part1-undo-to-seasea':     SET(0xAC, 1),            # back to the Sea&Sea / generic DSC identity
-    'part1-restore-backup':  HEAD + ['UEE53'],        # write ADJROM.DAT from the card back to flash
-    # Part 2 extras: one fixed snap distance without the firmware mod (persists, but no menu)
-    'part2-extra-fixed-snap-1m':   SET(0x892, 0x0401),
-    'part2-extra-fixed-snap-1.5m': SET(0x892, 0x02AB),
-    'part2-extra-fixed-snap-2m':   SET(0x892, 0x0200),
-    'part2-extra-fixed-snap-5m':   SET(0x892, 0x00CD),
-    'part2-extra-fixed-snap-2.5m-stock': SET(0x892, 0x019A),
+    'ricoh-id-1-backup':        HEAD + ['UEE52'],        # settings/calibration block -> ADJROM.DAT (read only)
+    'ricoh-id-2-swap':      SET(0xAC, 0),            # branding selector 1 (generic DSC / Sea&Sea) -> 0 (RICOH Caplio GX8)
+    'ricoh-id-undo':     SET(0xAC, 1),            # back to the Sea&Sea / generic DSC identity
+    'ricoh-id-restore-backup':  HEAD + ['UEE53'],        # write ADJROM.DAT from the card back to flash
+    # extras: one fixed snap distance without the firmware mod (persists, but no menu)
+    'extra-fixed-snap-1m':   SET(0x892, 0x0401),
+    'extra-fixed-snap-1.5m': SET(0x892, 0x02AB),
+    'extra-fixed-snap-2m':   SET(0x892, 0x0200),
+    'extra-fixed-snap-5m':   SET(0x892, 0x00CD),
+    'extra-fixed-snap-2.5m-stock': SET(0x892, 0x019A),
     'extra-dump-flash': HEAD + ['UEE5C'],       # whole firmware partition -> FPROM.DAT (read only, research)
 }
 FIRMWARE = {
-    'part2-fw-snapmenu-A': os.path.join(ROOT, 'snapmenu', 'out', 'LRFLECT3_A'),
-    'part2-fw-snapmenu-B':   os.path.join(ROOT, 'snapmenu', 'out', 'LRFLECT3_B'),
-    'part2-undo-stock-firmware':   os.path.join(FW, 'lrflect3'),
+    'snapmod-install': os.path.join(ROOT, 'snapmenu', 'out', 'LRFLECT3_A'),
+    'extra-snapmod-alt-order':   os.path.join(ROOT, 'snapmenu', 'out', 'LRFLECT3_B'),
+    'snapmod-uninstall':   os.path.join(FW, 'lrflect3'),
 }
 
 if __name__ == '__main__':
