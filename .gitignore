@@ -1,0 +1,11 @@
+# Ricoh's updater and anything extracted or built from it
+firmware/*
+!firmware/README.md
+snapmenu/out/
+card/out/
+# camera dumps and photos
+*.DAT
+*.JPG
+*.jpg
+__pycache__/
+.DS_Store
