@@ -9,7 +9,7 @@ one update file.
 1. Charge the battery fully.
 2. Format the SD card in the camera, then copy **one** `LRFLECT7` or `LRFLECT3` to the card root. No other
    `LRFLECT*` files and no `SCRIPT.JC8` on the card. (On macOS, `cp -X` avoids `._` files; `dot_clean -m` removes them.)
-3. Turn the mode dial to **SETUP**, hold **UP + T** (zoom tele), and power on.
+3. Turn the mode dial to **SETUP**, hold **UP** and the **Telephoto (T, zoom-in)** button, and power on.
 4. Confirm the prompt. Don't touch the camera while it says REWRITING PROGRAM. It powers off by itself when done.
 5. Remove the file from the card afterwards.
 

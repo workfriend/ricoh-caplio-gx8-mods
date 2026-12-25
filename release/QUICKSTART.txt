@@ -29,7 +29,8 @@ INSTALL THE SNAP MOD
   1. python3 gx8tool.py
      Choose  snapmod-install, then choose your SD card. The tool writes one file to the
      card, removes old update files and checks the copy.
-  2. Camera: mode dial to SETUP, hold UP + T (zoom tele), power on, confirm.
+  2. Camera: mode dial to SETUP, hold UP and the Telephoto (T, zoom-in) button,
+     power on, confirm.
      It turns itself off when done.
   3. Delete the file from the card. Open MENU -> FOCUS.
 

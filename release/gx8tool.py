@@ -224,7 +224,7 @@ def camera_steps(step):
     print(f"""
 On the camera:
   1. Full battery. Put the card in.
-  2. Mode dial to SETUP, hold UP + T (zoom tele), power on.
+  2. Mode dial to SETUP, hold UP and the Telephoto (T, zoom-in) button, power on.
   3. Confirm the prompt. Do NOT power off or open the battery door while it says REWRITING PROGRAM.
      The camera turns itself off when done.
   4. Afterwards delete {'LRFLECT3' if step.startswith('snapmod') else 'LRFLECT7'} from the card.""")
@@ -278,7 +278,10 @@ def main(a):
             print(f'{s[0]:28s} {fname}  sha256 {sha(data)[:16]}')
         return
     if '--card' in a:
-        step = a[0]
+        names = [x for x in a if x in {s[0] for s in STEPS}]
+        if len(names) != 1:
+            raise SystemExit('name exactly one step to write (see --list), e.g.: gx8tool.py snapmod-install --card PATH')
+        step = names[0]
         fname, data = build(step, l3, l7)
         write_card(a[a.index('--card') + 1], fname, data)
         return camera_steps(step)

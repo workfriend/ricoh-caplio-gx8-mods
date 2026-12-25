@@ -30,7 +30,7 @@ For any Caplio GX8 on firmware 1.12, including the Sea&Sea DX-8000G (a rebadged 
 **Then:**
 1. Run `python3 gx8tool.py`, choose **snapmod-install**, and choose your SD card. The tool writes one file to the
    card.
-2. On the camera, with a full battery: turn the dial to **SETUP**, hold **UP + T**, power on, and confirm. Don't touch
+2. On the camera, with a full battery: turn the dial to **SETUP**, hold **UP** and the **Telephoto (T, zoom-in)** button, power on, and confirm. Don't touch
    it while it says REWRITING PROGRAM. It turns itself off when done.
 3. Delete the file from the card. Done: open MENU → FOCUS.
 
