@@ -128,7 +128,7 @@ python3 snapmenu/build.py A               # Part 2 firmware, variant A
 python3 snapmenu/emu_test.py A            # Part 2: every menu, every entry: saved mode/distance + reopen
 python3 snapmenu/emu_dropdown.py          # Part 2: drop-down drawing scrolls and stays on screen
 python3 card/make_card.py                 # -> card/out/part1-* and part2-*
-python3 release/make_release.py v1.1      # -> dist/dx8000g-gx8-v1.1.zip (tool + quick start)
+python3 release/make_release.py VERSION     # -> dist/ricoh-caplio-gx8-mods-VERSION.zip (tool + quick start)
 ```
 
 Then follow [`card/README.md`](../card/README.md).

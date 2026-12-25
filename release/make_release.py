@@ -36,7 +36,7 @@ def main(version):
     s = re.sub(r"^PATCH = '[^']*'", f"PATCH = '{patch_blob(stock, mod)}'", s, flags=re.M)
     open(TOOL, 'w').write(s)
 
-    name = f'dx8000g-gx8-{version}'
+    name = f'ricoh-caplio-gx8-mods-{version}'
     dist = os.path.join(ROOT, 'dist', name)
     if os.path.isdir(dist): shutil.rmtree(dist)
     os.makedirs(dist)
