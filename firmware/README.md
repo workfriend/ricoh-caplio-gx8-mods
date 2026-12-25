@@ -1,10 +1,12 @@
-# Ricoh firmware (not included)
+# Ricoh firmware
 
-Put Ricoh's Caplio GX8 firmware updater version 1.12 here as `gx8-112.exe`:
+`gx8-112.exe` is Ricoh's Caplio GX8 firmware updater version 1.12, kept here because Ricoh's download pages for
+these old cameras come and go:
 
     sha256 d53ed193ddde9213a6a477bd5b821a175620aee79f101a667075d28c2b0c9bd2  gx8-112.exe
 
-It is a self-extracting LHA archive. Unpack it with:
+It is Ricoh's software, included unmodified. It is a self-extracting LHA archive. `release/gx8tool.py` unpacks it
+by itself; for the developer build unpack it with:
 
     lha xw=gx8-112_extracted gx8-112.exe
 

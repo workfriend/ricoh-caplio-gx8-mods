@@ -12,6 +12,18 @@ This repo holds **two separate, independent fixes** for the same camera family:
 | Undo | `part1-undo-to-seasea` (or restore your backup) | `part2-undo-stock-firmware` (Ricoh's stock 1.12) |
 | Tested on hardware | Yes (DX-8000G) | Yes (DX-8000G, after Part 1) |
 
+## Just want to use it?
+
+Download **`dx8000g-gx8-v1.0.zip`** from [Releases](../../releases). It contains:
+
+- `SD-CARD-FILES/`: ready-made card files, one per step (`part1-…`, `part2-…`). No software needed: copy one file
+  to the card, start the camera in update mode, done. `QUICKSTART.txt` walks through it.
+- `gx8tool.py`: optional helper (Python 3, nothing to install). It shows a menu, writes the chosen file to your SD
+  card, removes old update files and checks the copy. It builds everything from Ricoh's own updater and refuses if
+  anything doesn't match the tested files.
+- `gx8-112.exe`: Ricoh's official GX8 1.12 updater, included because Ricoh's download pages for these old cameras
+  come and go.
+
 > **Use at your own risk.** Both parts write to the camera's flash. Use a full battery, and never power off or open
 > the battery door while the camera says REWRITING PROGRAM. Only use these files on a DX-8000G or Caplio GX8
 > (model code JC8).
@@ -130,8 +142,8 @@ and cursor combination now stays on screen.
 
 ## Build (both parts)
 
-No Ricoh files, camera dumps or built firmware are committed. Everything is generated from Ricoh's GX8 1.12 updater,
-which you put in `firmware/` (see [`firmware/README.md`](firmware/README.md)).
+Everything is generated from Ricoh's GX8 1.12 updater, kept in `firmware/` (see [`firmware/README.md`](firmware/README.md)).
+No camera dumps or built firmware are committed.
 
 Needs Python 3, `lha` (to unpack Ricoh's updater) and the GNU ARM toolchain (`arm-none-eabi-as/ld/objcopy/objdump`).
 The tests need `unicorn`, the mockups need Pillow.
@@ -144,6 +156,7 @@ python3 snapmenu/build.py A               # Part 2 firmware, variant A
 python3 snapmenu/emu_test.py A            # Part 2: every menu, every entry: saved mode/distance + reopen
 python3 snapmenu/emu_dropdown.py          # Part 2: drop-down drawing scrolls and stays on screen
 python3 card/make_card.py                 # -> card/out/part1-* and part2-*
+python3 release/make_release.py v1.0      # -> dist/dx8000g-gx8-v1.0.zip (end-user release)
 ```
 
 Then follow [`card/README.md`](card/README.md).
@@ -158,6 +171,7 @@ Then follow [`card/README.md`](card/README.md).
 | `snapmenu/emu_test.py`, `emu_dropdown.py` | 2 | Unicorn emulator tests of the modded menu code |
 | `docs/mockup/` | 2 | Menu mockup GIFs and their renderer |
 | `card/make_card.py`, `card/README.md` | both | Builds every card file; camera procedure |
-| `firmware/` | both | Where Ricoh's updater goes (not included) |
+| `release/` | both | End-user tool `gx8tool.py`, quick start, release builder |
+| `firmware/` | both | Ricoh's GX8 1.12 updater (unmodified) |
 | `tools/re/` | both | Small reverse-engineering helpers |
 | `docs/RESEARCH.md` | both | The full reverse-engineering notebook, including dead ends |

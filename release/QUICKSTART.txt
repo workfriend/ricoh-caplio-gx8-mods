@@ -1,0 +1,54 @@
+SEA&SEA DX-8000G / RICOH CAPLIO GX8  -  QUICK START
+====================================================
+
+Two separate fixes. Do either one, or both.
+
+  PART 1  Sea&Sea -> Ricoh swap  (DX-8000G only)
+          Photos say RICOH / Caplio GX8 instead of DSC_Maker / DSC, files start with R instead of M.
+          Changes one setting. The firmware is not changed.
+
+  PART 2  Snap-distance mod  (any Caplio GX8 on firmware 1.12, including the DX-8000G)
+          FOCUS menu: AF MF 1M 1.5M 2M 2.5M 5M inf, instead of a single SNAP fixed at 2.5 m.
+          Installs a modified Ricoh 1.12 firmware.
+
+Use at your own risk. Full battery every time. Never power off or open the battery
+door while the camera says REWRITING PROGRAM.
+
+
+EASY WAY: no software needed
+----------------------------
+Everything is ready in SD-CARD-FILES. Each folder holds ONE file.
+
+  1. Format the SD card in the camera.
+  2. Copy the ONE file from the folder you want (LRFLECT7 or LRFLECT3) to the top
+     level of the card. Nothing else named LRFLECT... on the card.
+     Mac: copy in Terminal with  cp -X  (or run  dot_clean -m /Volumes/CARD  after),
+     so no hidden "._" files end up on the card.
+  3. Camera: mode dial to SETUP, hold UP + T (zoom tele), power on, confirm.
+     It turns itself off when done.
+  4. Delete the file from the card.
+
+  Order:
+    part1-1-backup          FIRST. Saves your settings to ADJROM.DAT on the card. Keep that file.
+    part1-2-to-ricoh        Part 1: the Ricoh swap
+    part2-fw-snapmenu       Part 2: the snap-distance mod
+
+  Undo:
+    part1-undo-to-seasea         back to Sea&Sea identity
+    part1-restore-backup         put your ADJROM.DAT back (copy it to the card too)
+    part2-undo-stock-firmware    Ricoh's original 1.12 firmware
+
+
+HELPER WAY: Python 3
+--------------------
+    python3 gx8tool.py
+
+Pick a step from the menu and it writes the file to your SD card for you, removes old
+update files and checks the copy. It builds everything from Ricoh's own updater
+(gx8-112.exe, included) and refuses if anything doesn't match the tested files.
+
+    python3 gx8tool.py --check ADJROM.DAT     check your backup from part1-1-backup
+
+
+After Part 2: MENU -> FOCUS scrolls. The chosen distance goes back to 2.5 m when you
+turn the camera off and on. Landscape scene stays at infinity, Text has no FOCUS.
