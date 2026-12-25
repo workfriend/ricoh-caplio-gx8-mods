@@ -38,6 +38,14 @@ This repo has two parts:
    | Scene modes (Portrait, Sport, Nightscape, High Sensitivity) | AF, 1M, 1.5M, 2M, 2.5M, 5M, ∞ (stock has no MF in scenes) |
    | Landscape, Text, Movie | unchanged (Landscape is fixed at ∞, Text has no FOCUS) |
 
+   | Green still mode | A/M | Scene modes |
+   |---|---|---|
+   | ![FOCUS menu, still mode](docs/mockup/focus_normal.gif) | ![FOCUS menu, A/M](docs/mockup/focus_am.gif) | ![FOCUS menu, scene](docs/mockup/focus_scene.gif) |
+
+   *Mockups rendered from the firmware's own draw calls: the patched GX8 menu code runs in an emulator and every
+   rectangle and string it places is drawn at its real position (`docs/mockup/`). Colours, font, frame line and the
+   bottom help bar are approximations of the real LCD.*
+
    The list scrolls like the stock picture-quality list. The chosen distance resets to 2.5 m at power-on (it lives
    in RAM). The ADJ button's quick focus pop-up keeps its 4 stock entries; its SNAP uses the last distance you chose.
 
@@ -57,6 +65,7 @@ distances by comparing 1 m and 5 m shots (near detail sharper at 1 m, background
 | `card/README.md` | Step-by-step camera procedure |
 | `snapmenu/build.py` | Builds the snap-distance firmware from Ricoh's 1.12 (variant A or B) |
 | `snapmenu/emu_test.py`, `emu_dropdown.py` | Unicorn emulator tests of the patched menu code |
+| `docs/mockup/` | Menu mockup GIFs and the renderer that makes them from the firmware's draw calls (`render.py`, needs Pillow) |
 | `tools/build_type5.py` | Builds and checks type-5 adjust files (`LRFLECT7`) |
 | `tools/check_adjrom.py` | Checks a settings backup (`ADJROM.DAT`) before writing anything |
 | `tools/re/` | Small helpers used during reverse engineering (literal/xref finders) |
